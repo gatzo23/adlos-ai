@@ -5,8 +5,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
+from adlos_ai import __version__
 from adlos_ai.backends.base import BackendError
 from adlos_ai.state import PairedPeer
+from adlos_ai.updater import check_for_update
 
 if TYPE_CHECKING:
     from adlos_ai.bridge import AdlosBridge
@@ -18,7 +20,8 @@ HELP_TEXT = """Available commands:
 /backend <ollama|openai> — Switch LLM backend for this chat
 /reset — Clear conversation history for this chat
 /system <prompt> — Set custom system prompt (or /system to view current)
-/status — Show current backend, model, relay, and session status"""
+/status — Show current backend, model, relay, version, and session status
+/update — Check GitHub Releases for a newer version of adlos-ai"""
 
 
 @dataclass(slots=True)
@@ -123,8 +126,16 @@ async def handle_command(
         model_name = bridge.get_model_for_peer(peer)
         history_len = len(bridge.get_history(peer.room_id))
         whisper = bridge.settings.whisper_mode
+        update_info = await check_for_update(__version__)
+        if update_info.get("status") == "update_available":
+            version_line = f"Version: v{__version__} (update available: {update_info['latest']} -> {update_info['url']})"
+        elif update_info.get("status") == "up_to_date":
+            version_line = f"Version: v{__version__} (up to date)"
+        else:
+            version_line = f"Version: v{__version__}"
         lines = [
             f"Bot: {bridge.settings.bot_name} ({bridge.state.bot_id})",
+            version_line,
             f"Relay: {bridge.settings.relay_url}",
             f"Backend: {backend_name}",
             f"Model: {model_name}",
@@ -134,6 +145,27 @@ async def handle_command(
             f"Pairing mode: {'enabled' if bridge.pair_mode else 'locked'}",
         ]
         return CommandResult(handled=True, reply="\n".join(lines))
+
+    if cmd == "/update":
+        info = await check_for_update(__version__)
+        if info.get("status") == "update_available":
+            return CommandResult(
+                handled=True,
+                reply=(
+                    f"Update available: {info['latest']} (installed: v{__version__})\n"
+                    f"Download: {info['url']}\n"
+                    "Docker: docker compose pull && docker compose up -d"
+                ),
+            )
+        if info.get("status") == "up_to_date":
+            return CommandResult(
+                handled=True,
+                reply=f"adlos-ai v{__version__} is up to date (latest: {info['latest']}).",
+            )
+        return CommandResult(
+            handled=True,
+            reply=f"Installed version: v{__version__}. Releases: {info['url']}",
+        )
 
     return CommandResult(
         handled=True,
