@@ -1,0 +1,98 @@
+name: Build & Release adlos-ai
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-binaries:
+    name: Build (${{ matrix.asset_name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            asset_name: adlos-ai-linux-amd64
+            ext: ""
+          - os: macos-14
+            asset_name: adlos-ai-macos-arm64
+            ext: ""
+          - os: windows-latest
+            asset_name: adlos-ai-windows-amd64
+            ext: ".exe"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Inject default relay URL for release binary (if configured)
+        env:
+          ADLOS_RELAY_URL: ${{ secrets.ADLOS_RELAY_URL }}
+        shell: python
+        run: |
+          import os, pathlib
+          url = os.environ.get("ADLOS_RELAY_URL", "").strip()
+          if url:
+              p = pathlib.Path("src/adlos_ai/config.py")
+              txt = p.read_text(encoding="utf-8")
+              p.write_text(txt.replace("https://your-pocketbase.example.com", url), encoding="utf-8")
+
+      - name: Install dependencies & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[png]" pyinstaller
+
+      - name: Build single-file executable
+        run: |
+          pyinstaller --onefile --name "${{ matrix.asset_name }}" --collect-submodules adlos_ai src/adlos_ai/__main__.py
+
+      - name: Upload binary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset_name }}
+          path: dist/${{ matrix.asset_name }}${{ matrix.ext }}
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build-binaries
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download all binary artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Determine release tag
+        id: tag
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "name=${{ github.event.inputs.tag_name }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "name=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.name }}
+          name: adlos-ai ${{ steps.tag.outputs.name }}
+          generate_release_notes: true
+          files: release-assets/*
