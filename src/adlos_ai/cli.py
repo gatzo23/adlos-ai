@@ -79,7 +79,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--relay",
         default=None,
-        help="Override PocketBase relay URL (default: https://pb.adlos.de).",
+        help="Override PocketBase relay URL (default: https://your-pocketbase.example.com).",
     )
     parser.add_argument(
         "--log-level",

@@ -18,19 +18,19 @@ def test_pairing_payload_matches_adlos_spec() -> None:
     payload = build_pairing_payload(
         bot_id="adlos_ai_123456abcdef",
         bot_name="Adlos AI",
-        server_url="https://pb.adlos.de/",
+        server_url="https://your-pocketbase.example.com/",
     )
     assert payload == {
         "action": "adlos_contact",
         "id": "adlos_ai_123456abcdef",
         "name": "Adlos AI",
-        "server": "https://pb.adlos.de",
+        "server": "https://your-pocketbase.example.com",
     }
 
     serialized = build_pairing_json(
         bot_id="adlos_ai_123456abcdef",
         bot_name="Adlos AI",
-        server_url="https://pb.adlos.de",
+        server_url="https://your-pocketbase.example.com",
     )
     assert json.loads(serialized) == payload
 
@@ -39,7 +39,7 @@ def test_render_qr_ascii_and_svg() -> None:
     data = build_pairing_json(
         bot_id="adlos_ai_test",
         bot_name="Adlos AI",
-        server_url="https://pb.adlos.de",
+        server_url="https://your-pocketbase.example.com",
     )
     ascii_qr = render_qr_ascii(data)
     assert len(ascii_qr.splitlines()) > 10
@@ -52,7 +52,7 @@ def test_save_qr_png(tmp_path: Path) -> None:
     data = build_pairing_json(
         bot_id="adlos_ai_test",
         bot_name="Adlos AI",
-        server_url="https://pb.adlos.de",
+        server_url="https://your-pocketbase.example.com",
     )
     out = tmp_path / "pair.png"
     save_qr_png(data, out)

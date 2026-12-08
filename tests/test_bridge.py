@@ -106,7 +106,7 @@ def _make_bridge(
 ) -> tuple[AdlosBridge, FakePocketBase, FakeBackend, FakeBackend]:
     settings = Settings(
         _env_file=None,  # type: ignore[arg-type]
-        relay_url="https://pb.adlos.de",
+        relay_url="https://your-pocketbase.example.com",
         bot_name="Adlos AI",
         bot_id="adlos_ai_bot01",
         llm_backend="ollama",
@@ -152,7 +152,7 @@ async def test_handshake_primary_and_alt_and_allowlist(tmp_path: Path) -> None:
                 "sender_id": "alice_01",
                 "sender_name": "Alice",
                 "room_key": room_key,
-                "server_url": "https://pb.adlos.de",
+                "server_url": "https://your-pocketbase.example.com",
             }
         ),
     )
@@ -171,7 +171,7 @@ async def test_handshake_primary_and_alt_and_allowlist(tmp_path: Path) -> None:
                 "sender_id": "alice_01",
                 "sender_name": "Alice",
                 "room_key": room_key,
-                "server_url": "https://pb.adlos.de",
+                "server_url": "https://your-pocketbase.example.com",
             }
         ),
     )
@@ -195,7 +195,7 @@ async def test_handshake_primary_and_alt_and_allowlist(tmp_path: Path) -> None:
                 "sender_id": "bob_02",
                 "sender_name": "Bob",
                 "room_key": bob_key,
-                "server_url": "https://pb.adlos.de",
+                "server_url": "https://your-pocketbase.example.com",
             }
         ),
     )
@@ -239,7 +239,7 @@ async def test_text_chat_commands_and_no_plaintext_logging(
                     "sender_id": "alice_01",
                     "sender_name": "Alice",
                     "room_key": room_key,
-                    "server_url": "https://pb.adlos.de",
+                    "server_url": "https://your-pocketbase.example.com",
                 }
             ),
         )
@@ -323,7 +323,7 @@ async def test_encrypted_image_and_audio_flow(tmp_path: Path) -> None:
                     "sender_id": "alice_01",
                     "sender_name": "Alice",
                     "room_key": room_key,
-                    "server_url": "https://pb.adlos.de",
+                    "server_url": "https://your-pocketbase.example.com",
                 }
             ),
         )

@@ -31,7 +31,7 @@ class Settings(BaseSettings):
 
     # Adlos / PocketBase Relay
     relay_url: str = Field(
-        default="https://pb.adlos.de",
+        default="https://your-pocketbase.example.com",
         description="Base URL of the PocketBase relay server.",
     )
     bot_name: str = Field(

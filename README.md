@@ -29,7 +29,7 @@ Du brauchst lediglich:
 2. Ein **lokales KI-Backend** auf deinem Rechner/Server:
    - **[Ollama](https://ollama.com)** *(Standard, am einfachsten)* **oder**
    - **[LM Studio](https://lmstudio.ai)** / **vLLM** / **LocalAI** / **OpenWebUI** (OpenAI-kompatible API).
-3. **Kein offener Router-Port und kein VPN nötig** — `adlos-ai` baut ausschließlich ausgehende HTTPS-Verbindungen zum Adlos-Relay (`https://pb.adlos.de`) auf.
+3. **Kein offener Router-Port und kein VPN nötig** — `adlos-ai` baut ausschließlich ausgehende HTTPS-Verbindungen zum Adlos-Relay (deine PocketBase-Instanz) auf.
 
 ---
 
@@ -184,8 +184,8 @@ cp .env.example .env
 
 Wichtige Optionen:
 ```dotenv
-# Relay (Standard: https://pb.adlos.de, auch für eigene PocketBase-Instanzen)
-ADLOS_AI_RELAY_URL=https://pb.adlos.de
+# Relay (Standard: https://your-pocketbase.example.com, auch für eigene PocketBase-Instanzen)
+ADLOS_AI_RELAY_URL=https://your-pocketbase.example.com
 ADLOS_AI_BOT_NAME=Adlos AI
 
 # Backend ("ollama" oder "openai")
@@ -252,7 +252,7 @@ launchctl load -w ~/Library/LaunchAgents/de.adlos.adlos-ai.plist
 Adlos Messenger (Smartphone)
         │  AES-256-CBC (PKCS7) — Text & Medien Ende-zu-Ende-verschlüsselt
         ▼
-PocketBase Relay (https://pb.adlos.de)
+PocketBase Relay (https://your-pocketbase.example.com)
         │  Ausgehendes HTTPS / Realtime SSE + Polling-Fallback (kein Port-Forwarding)
         ▼
 adlos-ai (lokal auf deinem Rechner)

@@ -37,7 +37,7 @@ def test_allowlist_policy_first_peer_vs_pair_mode(tmp_path: Path) -> None:
             sender_name="Alice",
             room_id="1234567890abcde",
             room_key=generate_room_key(),
-            server_url="https://pb.adlos.de",
+            server_url="https://your-pocketbase.example.com",
         )
     )
     store.save()
