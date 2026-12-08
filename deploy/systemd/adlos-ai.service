@@ -1,0 +1,16 @@
+[Unit]
+Description=Adlos AI — End-to-End Encrypted Local LLM Bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/adlos-ai
+EnvironmentFile=-%h/.config/adlos-ai/.env
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=default.target

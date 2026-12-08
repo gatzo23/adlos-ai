@@ -1,0 +1,24 @@
+services:
+  adlos-ai:
+    build: .
+    image: ghcr.io/gatzo23/adlos-ai:latest
+    container_name: adlos-ai
+    restart: unless-stopped
+    # Allows reaching Ollama / LM Studio running on the Docker host (Linux, macOS, Windows)
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      ADLOS_AI_RELAY_URL: https://pb.adlos.de
+      ADLOS_AI_BOT_NAME: Adlos AI
+      # Switch between "ollama" and "openai" (LM Studio / vLLM / LocalAI / OpenWebUI)
+      ADLOS_AI_LLM_BACKEND: ollama
+      ADLOS_AI_LLM_MODEL: llama3.2
+      ADLOS_AI_OLLAMA_BASE_URL: http://host.docker.internal:11434
+      ADLOS_AI_OPENAI_BASE_URL: http://host.docker.internal:1234/v1
+      ADLOS_AI_STATE_FILE: /data/state.json
+      ADLOS_AI_LOG_LEVEL: INFO
+    volumes:
+      - adlos_ai_data:/data
+
+volumes:
+  adlos_ai_data:

@@ -1,0 +1,88 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "adlos-ai"
+version = "0.1.0"
+description = "End-to-end encrypted bridge between Adlos Messenger and local AI backends (Ollama, LM Studio, OpenAI-compatible APIs)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [
+  { name = "Adlos AI Contributors" },
+]
+keywords = [
+  "adlos",
+  "messenger",
+  "e2ee",
+  "ollama",
+  "lm-studio",
+  "openai",
+  "local-llm",
+  "pocketbase",
+  "bridge",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: End Users/Desktop",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Communications :: Chat",
+  "Topic :: Security :: Cryptography",
+]
+dependencies = [
+  "cryptography>=43.0.0",
+  "httpx>=0.27.0",
+  "platformdirs>=4.2.0",
+  "pydantic>=2.7.0",
+  "pydantic-settings>=2.3.0",
+  "qrcode>=7.4.2",
+]
+
+[project.optional-dependencies]
+png = [
+  "pillow>=10.0.0",
+]
+whisper = [
+  "faster-whisper>=1.0.3",
+]
+dev = [
+  "pillow>=10.0.0",
+  "pyinstaller>=6.10.0",
+  "pytest>=8.3.0",
+  "pytest-asyncio>=0.24.0",
+  "respx>=0.21.1",
+  "ruff>=0.6.0",
+]
+
+[project.scripts]
+adlos-ai = "adlos_ai.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/gatzo23/adlos-ai"
+Repository = "https://github.com/gatzo23/adlos-ai"
+Issues = "https://github.com/gatzo23/adlos-ai/issues"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/adlos_ai"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]
